@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+    <edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Validation.V1.xml">
+    <edmx:Include Alias="Validation" Namespace="Org.OData.Validation.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="Admin" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="ConditionNodes" EntityType="Admin.ConditionNodes">
+          <NavigationPropertyBinding Path="factField" Target="FactFields"/>
+          <NavigationPropertyBinding Path="values" Target="ConditionValues"/>
+          <NavigationPropertyBinding Path="traversal" Target="TraversalNodes"/>
+          <NavigationPropertyBinding Path="rule" Target="Rules"/>
+          <NavigationPropertyBinding Path="parent" Target="ConditionNodes"/>
+          <NavigationPropertyBinding Path="children" Target="ConditionNodes"/>
+        </EntitySet>
+        <EntitySet Name="ConditionValues" EntityType="Admin.ConditionValues">
+          <NavigationPropertyBinding Path="node" Target="ConditionNodes"/>
+        </EntitySet>
+        <EntitySet Name="FactFields" EntityType="Admin.FactFields">
+          <NavigationPropertyBinding Path="source" Target="FactSources"/>
+        </EntitySet>
+        <EntitySet Name="FactSources" EntityType="Admin.FactSources">
+          <NavigationPropertyBinding Path="parentSource" Target="FactSources"/>
+        </EntitySet>
+        <EntitySet Name="EnrichActions" EntityType="Admin.EnrichActions">
+          <NavigationPropertyBinding Path="action" Target="RuleActions"/>
+          <NavigationPropertyBinding Path="targetFactField" Target="FactFields"/>
+        </EntitySet>
+        <EntitySet Name="FilterActions" EntityType="Admin.FilterActions">
+          <NavigationPropertyBinding Path="action" Target="RuleActions"/>
+        </EntitySet>
+        <EntitySet Name="NotifyActions" EntityType="Admin.NotifyActions">
+          <NavigationPropertyBinding Path="action" Target="RuleActions"/>
+        </EntitySet>
+        <EntitySet Name="RuleActions" EntityType="Admin.RuleActions">
+          <NavigationPropertyBinding Path="rule" Target="Rules"/>
+          <NavigationPropertyBinding Path="tag" Target="TagActions"/>
+          <NavigationPropertyBinding Path="notify" Target="NotifyActions"/>
+          <NavigationPropertyBinding Path="filter" Target="FilterActions"/>
+          <NavigationPropertyBinding Path="enrich" Target="EnrichActions"/>
+        </EntitySet>
+        <EntitySet Name="TagActions" EntityType="Admin.TagActions">
+          <NavigationPropertyBinding Path="action" Target="RuleActions"/>
+        </EntitySet>
+        <EntitySet Name="Rules" EntityType="Admin.Rules">
+          <NavigationPropertyBinding Path="rootNode" Target="ConditionNodes"/>
+          <NavigationPropertyBinding Path="nodes" Target="ConditionNodes"/>
+          <NavigationPropertyBinding Path="actions" Target="RuleActions"/>
+        </EntitySet>
+        <EntitySet Name="TraversalNodes" EntityType="Admin.TraversalNodes">
+          <NavigationPropertyBinding Path="node" Target="ConditionNodes"/>
+          <NavigationPropertyBinding Path="traversalSource" Target="FactSources"/>
+        </EntitySet>
+      </EntityContainer>
+      <EntityType Name="ConditionNodes">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="sequence" Type="Edm.Int32" DefaultValue="0"/>
+        <Property Name="type" Type="Edm.String" MaxLength="10"/>
+        <Property Name="combinator" Type="Edm.String" MaxLength="5"/>
+        <NavigationProperty Name="factField" Type="Admin.FactFields">
+          <ReferentialConstraint Property="factField_source_name" ReferencedProperty="source_name"/>
+          <ReferentialConstraint Property="factField_field" ReferencedProperty="field"/>
+        </NavigationProperty>
+        <Property Name="factField_source_name" Type="Edm.String" MaxLength="100"/>
+        <Property Name="factField_field" Type="Edm.String" MaxLength="100"/>
+        <Property Name="operator" Type="Edm.String" MaxLength="15"/>
+        <NavigationProperty Name="values" Type="Collection(Admin.ConditionValues)" Partner="node">
+          <OnDelete Action="Cascade"/>
+        </NavigationProperty>
+        <NavigationProperty Name="traversal" Type="Admin.TraversalNodes" Partner="node">
+          <OnDelete Action="Cascade"/>
+          <ReferentialConstraint Property="ID" ReferencedProperty="node_ID"/>
+        </NavigationProperty>
+        <NavigationProperty Name="rule" Type="Admin.Rules" Partner="nodes">
+          <ReferentialConstraint Property="rule_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="rule_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="parent" Type="Admin.ConditionNodes" Partner="children">
+          <ReferentialConstraint Property="parent_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="parent_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="children" Type="Collection(Admin.ConditionNodes)" Partner="parent">
+          <OnDelete Action="Cascade"/>
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="ConditionValues">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="node" Type="Admin.ConditionNodes" Partner="values">
+          <ReferentialConstraint Property="node_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="node_ID" Type="Edm.Guid"/>
+        <Property Name="sequence" Type="Edm.Int32" DefaultValue="0"/>
+        <Property Name="stringValue" Type="Edm.String" MaxLength="500"/>
+        <Property Name="integerValue" Type="Edm.Int64"/>
+        <Property Name="decimalValue" Type="Edm.Decimal" Precision="30" Scale="10"/>
+        <Property Name="booleanValue" Type="Edm.Boolean"/>
+        <Property Name="dateValue" Type="Edm.Date"/>
+        <Property Name="timeValue" Type="Edm.TimeOfDay"/>
+        <Property Name="timestampValue" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <EntityType Name="FactFields">
+        <Key>
+          <PropertyRef Name="source_name"/>
+          <PropertyRef Name="field"/>
+        </Key>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <NavigationProperty Name="source" Type="Admin.FactSources">
+          <ReferentialConstraint Property="source_name" ReferencedProperty="name"/>
+        </NavigationProperty>
+        <Property Name="source_name" Type="Edm.String" MaxLength="100" Nullable="false"/>
+        <Property Name="field" Type="Edm.String" MaxLength="100" Nullable="false"/>
+        <Property Name="valueType" Type="Edm.String" MaxLength="15"/>
+        <Property Name="label" Type="Edm.String" MaxLength="200"/>
+        <Property Name="description" Type="Edm.String" MaxLength="500"/>
+        <Property Name="nullable" Type="Edm.Boolean" DefaultValue="true"/>
+        <Property Name="sequence" Type="Edm.Int32" DefaultValue="0"/>
+      </EntityType>
+      <EntityType Name="FactSources">
+        <Key>
+          <PropertyRef Name="name"/>
+        </Key>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="name" Type="Edm.String" MaxLength="100" Nullable="false"/>
+        <Property Name="label" Type="Edm.String" MaxLength="200"/>
+        <Property Name="description" Type="Edm.String" MaxLength="500"/>
+        <Property Name="cardinality" Type="Edm.String" MaxLength="5"/>
+        <NavigationProperty Name="parentSource" Type="Admin.FactSources">
+          <ReferentialConstraint Property="parentSource_name" ReferencedProperty="name"/>
+        </NavigationProperty>
+        <Property Name="parentSource_name" Type="Edm.String" MaxLength="100"/>
+        <Property Name="parentKeyField" Type="Edm.String" MaxLength="100"/>
+        <Property Name="expandPath" Type="Edm.String"/>
+        <Property Name="sequence" Type="Edm.Int32" DefaultValue="0"/>
+      </EntityType>
+      <EntityType Name="EnrichActions">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="action" Type="Admin.RuleActions" Partner="enrich">
+          <ReferentialConstraint Property="action_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="action_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="targetFactField" Type="Admin.FactFields">
+          <ReferentialConstraint Property="targetFactField_source_name" ReferencedProperty="source_name"/>
+          <ReferentialConstraint Property="targetFactField_field" ReferencedProperty="field"/>
+        </NavigationProperty>
+        <Property Name="targetFactField_source_name" Type="Edm.String" MaxLength="100"/>
+        <Property Name="targetFactField_field" Type="Edm.String" MaxLength="100"/>
+        <Property Name="stringValue" Type="Edm.String" MaxLength="500"/>
+        <Property Name="integerValue" Type="Edm.Int64"/>
+        <Property Name="decimalValue" Type="Edm.Decimal" Precision="30" Scale="10"/>
+        <Property Name="booleanValue" Type="Edm.Boolean"/>
+        <Property Name="dateValue" Type="Edm.Date"/>
+        <Property Name="timeValue" Type="Edm.TimeOfDay"/>
+        <Property Name="timestampValue" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <EntityType Name="FilterActions">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="action" Type="Admin.RuleActions" Partner="filter">
+          <ReferentialConstraint Property="action_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="action_ID" Type="Edm.Guid"/>
+        <Property Name="behaviour" Type="Edm.String" MaxLength="10"/>
+      </EntityType>
+      <EntityType Name="NotifyActions">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="action" Type="Admin.RuleActions" Partner="notify">
+          <ReferentialConstraint Property="action_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="action_ID" Type="Edm.Guid"/>
+        <Property Name="channel" Type="Edm.String" MaxLength="20"/>
+        <Property Name="target" Type="Edm.String" MaxLength="500"/>
+        <Property Name="subject" Type="Edm.String" MaxLength="200"/>
+        <Property Name="template" Type="Edm.String" MaxLength="5000"/>
+        <Property Name="minimumSeverity" Type="Edm.String" MaxLength="10"/>
+      </EntityType>
+      <EntityType Name="RuleActions">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="rule" Type="Admin.Rules" Partner="actions">
+          <ReferentialConstraint Property="rule_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="rule_ID" Type="Edm.Guid"/>
+        <Property Name="type" Type="Edm.String" MaxLength="15"/>
+        <Property Name="sequence" Type="Edm.Int32" DefaultValue="0"/>
+        <Property Name="enabled" Type="Edm.Boolean" DefaultValue="true"/>
+        <NavigationProperty Name="tag" Type="Admin.TagActions" Partner="action">
+          <OnDelete Action="Cascade"/>
+          <ReferentialConstraint Property="ID" ReferencedProperty="action_ID"/>
+        </NavigationProperty>
+        <NavigationProperty Name="notify" Type="Admin.NotifyActions" Partner="action">
+          <OnDelete Action="Cascade"/>
+          <ReferentialConstraint Property="ID" ReferencedProperty="action_ID"/>
+        </NavigationProperty>
+        <NavigationProperty Name="filter" Type="Admin.FilterActions" Partner="action">
+          <OnDelete Action="Cascade"/>
+          <ReferentialConstraint Property="ID" ReferencedProperty="action_ID"/>
+        </NavigationProperty>
+        <NavigationProperty Name="enrich" Type="Admin.EnrichActions" Partner="action">
+          <OnDelete Action="Cascade"/>
+          <ReferentialConstraint Property="ID" ReferencedProperty="action_ID"/>
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="TagActions">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="action" Type="Admin.RuleActions" Partner="tag">
+          <ReferentialConstraint Property="action_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="action_ID" Type="Edm.Guid"/>
+        <Property Name="tag" Type="Edm.String" MaxLength="100"/>
+        <Property Name="color" Type="Edm.String" MaxLength="7"/>
+      </EntityType>
+      <EntityType Name="Rules">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="name" Type="Edm.String" MaxLength="100"/>
+        <Property Name="description" Type="Edm.String" MaxLength="500"/>
+        <Property Name="priority" Type="Edm.Int32" DefaultValue="100"/>
+        <Property Name="status" Type="Edm.String" MaxLength="10" DefaultValue="DRAFT"/>
+        <NavigationProperty Name="rootNode" Type="Admin.ConditionNodes">
+          <ReferentialConstraint Property="rootNode_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="rootNode_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="nodes" Type="Collection(Admin.ConditionNodes)" Partner="rule">
+          <OnDelete Action="Cascade"/>
+        </NavigationProperty>
+        <NavigationProperty Name="actions" Type="Collection(Admin.RuleActions)" Partner="rule">
+          <OnDelete Action="Cascade"/>
+        </NavigationProperty>
+      </EntityType>
+      <EntityType Name="TraversalNodes">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <NavigationProperty Name="node" Type="Admin.ConditionNodes" Partner="traversal">
+          <ReferentialConstraint Property="node_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="node_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="traversalSource" Type="Admin.FactSources">
+          <ReferentialConstraint Property="traversalSource_name" ReferencedProperty="name"/>
+        </NavigationProperty>
+        <Property Name="traversalSource_name" Type="Edm.String" MaxLength="100"/>
+        <Property Name="quantifier" Type="Edm.String" MaxLength="5"/>
+      </EntityType>
+      <Annotations Target="Admin.ConditionNodes/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.ConditionNodes/type">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_GROUP"/>
+              <PropertyValue Property="Value" String="_GROUP"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_CONDITION"/>
+              <PropertyValue Property="Value" String="_CONDITION"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_TRAVERSAL"/>
+              <PropertyValue Property="Value" String="_TRAVERSAL"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="Admin.ConditionNodes/combinator">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_AND"/>
+              <PropertyValue Property="Value" String="_AND"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_OR"/>
+              <PropertyValue Property="Value" String="_OR"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="Admin.ConditionNodes/operator">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_EQ"/>
+              <PropertyValue Property="Value" String="_EQ"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_NE"/>
+              <PropertyValue Property="Value" String="_NE"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_GT"/>
+              <PropertyValue Property="Value" String="_GT"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_GTE"/>
+              <PropertyValue Property="Value" String="_GTE"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_LT"/>
+              <PropertyValue Property="Value" String="_LT"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_LTE"/>
+              <PropertyValue Property="Value" String="_LTE"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_CONTAINS"/>
+              <PropertyValue Property="Value" String="_CONTAINS"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_STARTS_WITH"/>
+              <PropertyValue Property="Value" String="_STARTS_WITH"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_ENDS_WITH"/>
+              <PropertyValue Property="Value" String="_ENDS_WITH"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_IN"/>
+              <PropertyValue Property="Value" String="_IN"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_NOT_IN"/>
+              <PropertyValue Property="Value" String="_NOT_IN"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_BETWEEN"/>
+              <PropertyValue Property="Value" String="_BETWEEN"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_NOT_BETWEEN"/>
+              <PropertyValue Property="Value" String="_NOT_BETWEEN"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_IS_NULL"/>
+              <PropertyValue Property="Value" String="_IS_NULL"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_IS_NOT_NULL"/>
+              <PropertyValue Property="Value" String="_IS_NOT_NULL"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="Admin.ConditionValues/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.FactFields/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactFields/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactFields/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactFields/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactFields/valueType">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_STRING"/>
+              <PropertyValue Property="Value" String="_STRING"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_INTEGER"/>
+              <PropertyValue Property="Value" String="_INTEGER"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_DECIMAL"/>
+              <PropertyValue Property="Value" String="_DECIMAL"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_BOOLEAN"/>
+              <PropertyValue Property="Value" String="_BOOLEAN"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_DATE"/>
+              <PropertyValue Property="Value" String="_DATE"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_TIME"/>
+              <PropertyValue Property="Value" String="_TIME"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_TIMESTAMP"/>
+              <PropertyValue Property="Value" String="_TIMESTAMP"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="Admin.FactSources/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactSources/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactSources/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactSources/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="Admin.FactSources/cardinality">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_ONE"/>
+              <PropertyValue Property="Value" String="_ONE"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_MANY"/>
+              <PropertyValue Property="Value" String="_MANY"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="Admin.EnrichActions/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.FilterActions/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.NotifyActions/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.RuleActions/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.RuleActions/type">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_TAG"/>
+              <PropertyValue Property="Value" String="_TAG"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_NOTIFY"/>
+              <PropertyValue Property="Value" String="_NOTIFY"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_FILTER"/>
+              <PropertyValue Property="Value" String="_FILTER"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_ENRICH"/>
+              <PropertyValue Property="Value" String="_ENRICH"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="Admin.TagActions/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.Rules/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.Rules/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="Admin.Rules/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="Admin.Rules/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="Admin.Rules/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="Admin.Rules/status">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_DRAFT"/>
+              <PropertyValue Property="Value" String="_DRAFT"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_ACTIVE"/>
+              <PropertyValue Property="Value" String="_ACTIVE"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_INACTIVE"/>
+              <PropertyValue Property="Value" String="_INACTIVE"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="Admin.TraversalNodes/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="Admin.TraversalNodes/quantifier">
+        <Annotation Term="Validation.AllowedValues">
+          <Collection>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_ANY"/>
+              <PropertyValue Property="Value" String="_ANY"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_ALL"/>
+              <PropertyValue Property="Value" String="_ALL"/>
+            </Record>
+            <Record Type="Validation.AllowedValue">
+              <Annotation Term="Core.SymbolicName" String="_NONE"/>
+              <PropertyValue Property="Value" String="_NONE"/>
+            </Record>
+          </Collection>
+        </Annotation>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

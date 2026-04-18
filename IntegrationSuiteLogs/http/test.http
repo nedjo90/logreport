@@ -1,0 +1,14 @@
+  ### 1) Test direct API SAP IS                                                                 
+GET {{$dotenv SAP_IS_API_URL}}{{$dotenv SAP_IS_API_URL_SUFFIX}}/MessageProcessingLogs?$top=5&$format=json                             
+APIKey: {{$dotenv SAP_IS_API_KEY}}                                                            
+Accept: application/json                                                                      
+                                                                                              
+ 
+### 2) Endpoint CAP local — ma function                                                       
+GET http://localhost:8080/odata/v4/CatalogServices/getMessageProcessingLogs()
+Accept: application/json                                                                      
+                                                                                              
+                                                                                              
+### 3) Métadonnées OData du service CAP                                                       
+GET http://localhost:8080/odata/v4/CatalogServices/$metadata
+Accept: application/xml 

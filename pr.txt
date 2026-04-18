@@ -1,0 +1,10 @@
+bon comme vous pourrez le remarqueé je travaille sur un projet que j'ai en partie entammé avec d'autre ia a partir de  
+  bmad et tout ce qu'il propose pose vous allez me faire ce projet pas mvp je veux le projet complet en une fois je ne    
+  serai pas présent je dél!gue toutes les décisions à John il décidera a ma place si une décision doit etre prise vous    
+  me faite tout comme des pro votre base pour démarrer ou si vous chercher une informations vous pourrez dans le dossier  
+  proposition il faudra prendre absolument en compte tout ce qu'il y a dedans sinon vous risquerez que je refuse tout     
+  votre projet mais ca ne veut pas dire que vous le prenez a la lettre mais il est tres solide et ma convaincu lais je    
+  veux voir ce que vous pouvez me faire je veux mon db srv app complet quand je reviens je veux tester comme un           
+  utilisateur lambda le dossier proposition est ici                                                                       
+  /home/user/projects/IntegrationSuiteLogs/IntegrationSuiteLogs/proposition aller vous ne vous arretez pas tant que vous  
+  ne m'avais pas tout fini a oui attention contraint je veux absolument mon bacend cap java et mon front en sapui5 

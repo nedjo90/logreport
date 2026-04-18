@@ -1,0 +1,3217 @@
+{
+  "definitions": {
+    "Admin": {
+      "@source": "AdminServices.cds",
+      "kind": "service"
+    },
+    "Admin.ConditionNodes": {
+      "kind": "entity",
+      "@assert.unique.siblingOrder": [
+        {
+          "=": "parent"
+        },
+        {
+          "=": "sequence"
+        }
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "type": {
+          "type": "cds.String",
+          "length": 10,
+          "enum": {
+            "_GROUP": {},
+            "_CONDITION": {},
+            "_TRAVERSAL": {}
+          }
+        },
+        "combinator": {
+          "type": "cds.String",
+          "length": 5,
+          "enum": {
+            "_AND": {},
+            "_OR": {}
+          }
+        },
+        "factField": {
+          "type": "cds.Association",
+          "target": "Admin.FactFields",
+          "keys": [
+            {
+              "ref": [
+                "source_name"
+              ],
+              "$generatedFieldName": "factField_source_name"
+            },
+            {
+              "ref": [
+                "field"
+              ],
+              "$generatedFieldName": "factField_field"
+            }
+          ]
+        },
+        "factField_source_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "factField"
+        },
+        "factField_field": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "factField"
+        },
+        "operator": {
+          "type": "cds.String",
+          "length": 15,
+          "enum": {
+            "_EQ": {},
+            "_NE": {},
+            "_GT": {},
+            "_GTE": {},
+            "_LT": {},
+            "_LTE": {},
+            "_CONTAINS": {},
+            "_STARTS_WITH": {},
+            "_ENDS_WITH": {},
+            "_IN": {},
+            "_NOT_IN": {},
+            "_BETWEEN": {},
+            "_NOT_BETWEEN": {},
+            "_IS_NULL": {},
+            "_IS_NOT_NULL": {}
+          }
+        },
+        "values": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "Admin.ConditionValues",
+          "on": [
+            {
+              "ref": [
+                "values",
+                "node"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "traversal": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "Admin.TraversalNodes",
+          "on": [
+            {
+              "ref": [
+                "traversal",
+                "node"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "rule": {
+          "type": "cds.Association",
+          "target": "Admin.Rules",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "rule_ID"
+            }
+          ]
+        },
+        "rule_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "rule"
+        },
+        "parent": {
+          "type": "cds.Association",
+          "target": "Admin.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "parent_ID"
+            }
+          ]
+        },
+        "parent_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "parent"
+        },
+        "children": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "Admin.ConditionNodes",
+          "on": [
+            {
+              "ref": [
+                "children",
+                "parent"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.conditionnodes.ConditionNodes"
+          ]
+        }
+      }
+    },
+    "Admin.ConditionValues": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "node": {
+          "type": "cds.Association",
+          "target": "Admin.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "node_ID"
+            }
+          ]
+        },
+        "node_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "node"
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "stringValue": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "integerValue": {
+          "type": "cds.Integer64"
+        },
+        "decimalValue": {
+          "type": "cds.Decimal",
+          "precision": 30,
+          "scale": 10
+        },
+        "booleanValue": {
+          "type": "cds.Boolean"
+        },
+        "dateValue": {
+          "type": "cds.Date"
+        },
+        "timeValue": {
+          "type": "cds.Time"
+        },
+        "timestampValue": {
+          "type": "cds.Timestamp"
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.conditionvalues.ConditionValues"
+          ]
+        }
+      }
+    },
+    "Admin.FactFields": {
+      "kind": "entity",
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedAt}"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedAt}"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "source": {
+          "key": true,
+          "type": "cds.Association",
+          "target": "Admin.FactSources",
+          "keys": [
+            {
+              "ref": [
+                "name"
+              ],
+              "$generatedFieldName": "source_name"
+            }
+          ]
+        },
+        "source_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "source",
+          "key": true
+        },
+        "field": {
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        },
+        "valueType": {
+          "type": "cds.String",
+          "length": 15,
+          "enum": {
+            "_STRING": {},
+            "_INTEGER": {},
+            "_DECIMAL": {},
+            "_BOOLEAN": {},
+            "_DATE": {},
+            "_TIME": {},
+            "_TIMESTAMP": {}
+          }
+        },
+        "label": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "description": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "nullable": {
+          "type": "cds.Boolean",
+          "default": {
+            "val": true
+          }
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.factfields.FactFields"
+          ]
+        }
+      }
+    },
+    "Admin.FactSources": {
+      "kind": "entity",
+      "@assert.unique.byName": [
+        {
+          "=": "name"
+        }
+      ],
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedAt}"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedAt}"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "name": {
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        },
+        "label": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "description": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "cardinality": {
+          "type": "cds.String",
+          "length": 5,
+          "enum": {
+            "_ONE": {},
+            "_MANY": {}
+          }
+        },
+        "parentSource": {
+          "type": "cds.Association",
+          "target": "Admin.FactSources",
+          "keys": [
+            {
+              "ref": [
+                "name"
+              ],
+              "$generatedFieldName": "parentSource_name"
+            }
+          ]
+        },
+        "parentSource_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "parentSource"
+        },
+        "parentKeyField": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "expandPath": {
+          "type": "cds.String"
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.factsources.FactSources"
+          ]
+        }
+      }
+    },
+    "Admin.EnrichActions": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "Admin.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "targetFactField": {
+          "type": "cds.Association",
+          "target": "Admin.FactFields",
+          "keys": [
+            {
+              "ref": [
+                "source_name"
+              ],
+              "$generatedFieldName": "targetFactField_source_name"
+            },
+            {
+              "ref": [
+                "field"
+              ],
+              "$generatedFieldName": "targetFactField_field"
+            }
+          ]
+        },
+        "targetFactField_source_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "targetFactField"
+        },
+        "targetFactField_field": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "targetFactField"
+        },
+        "stringValue": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "integerValue": {
+          "type": "cds.Integer64"
+        },
+        "decimalValue": {
+          "type": "cds.Decimal",
+          "precision": 30,
+          "scale": 10
+        },
+        "booleanValue": {
+          "type": "cds.Boolean"
+        },
+        "dateValue": {
+          "type": "cds.Date"
+        },
+        "timeValue": {
+          "type": "cds.Time"
+        },
+        "timestampValue": {
+          "type": "cds.Timestamp"
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.rulesactions.EnrichActions"
+          ]
+        }
+      }
+    },
+    "Admin.FilterActions": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "Admin.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "behaviour": {
+          "type": "cds.String",
+          "length": 10
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.rulesactions.FilterActions"
+          ]
+        }
+      }
+    },
+    "Admin.NotifyActions": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "Admin.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "channel": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "target": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "subject": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "template": {
+          "type": "cds.String",
+          "length": 5000
+        },
+        "minimumSeverity": {
+          "type": "cds.String",
+          "length": 10
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.rulesactions.NotifyActions"
+          ]
+        }
+      }
+    },
+    "Admin.RuleActions": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "rule": {
+          "type": "cds.Association",
+          "target": "Admin.Rules",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "rule_ID"
+            }
+          ]
+        },
+        "rule_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "rule"
+        },
+        "type": {
+          "type": "cds.String",
+          "length": 15,
+          "enum": {
+            "_TAG": {},
+            "_NOTIFY": {},
+            "_FILTER": {},
+            "_ENRICH": {}
+          }
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "enabled": {
+          "type": "cds.Boolean",
+          "default": {
+            "val": true
+          }
+        },
+        "tag": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "Admin.TagActions",
+          "on": [
+            {
+              "ref": [
+                "tag",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "notify": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "Admin.NotifyActions",
+          "on": [
+            {
+              "ref": [
+                "notify",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "filter": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "Admin.FilterActions",
+          "on": [
+            {
+              "ref": [
+                "filter",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "enrich": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "Admin.EnrichActions",
+          "on": [
+            {
+              "ref": [
+                "enrich",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.rulesactions.RuleActions"
+          ]
+        }
+      }
+    },
+    "Admin.TagActions": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "Admin.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "tag": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "color": {
+          "type": "cds.String",
+          "length": 7
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.rulesactions.TagActions"
+          ]
+        }
+      }
+    },
+    "Admin.Rules": {
+      "kind": "entity",
+      "@assert.unique.byName": [
+        {
+          "=": "name"
+        }
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedAt}"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedAt}"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "description": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "priority": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 100
+          }
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 10,
+          "default": {
+            "val": "DRAFT"
+          },
+          "enum": {
+            "_DRAFT": {},
+            "_ACTIVE": {},
+            "_INACTIVE": {}
+          }
+        },
+        "rootNode": {
+          "type": "cds.Association",
+          "target": "Admin.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "rootNode_ID"
+            }
+          ]
+        },
+        "rootNode_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "rootNode"
+        },
+        "nodes": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "Admin.ConditionNodes",
+          "on": [
+            {
+              "ref": [
+                "nodes",
+                "rule"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "Admin.RuleActions",
+          "on": [
+            {
+              "ref": [
+                "actions",
+                "rule"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.rules.Rules"
+          ]
+        }
+      }
+    },
+    "Admin.TraversalNodes": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "node": {
+          "type": "cds.Association",
+          "target": "Admin.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "node_ID"
+            }
+          ]
+        },
+        "node_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "node"
+        },
+        "traversalSource": {
+          "type": "cds.Association",
+          "target": "Admin.FactSources",
+          "keys": [
+            {
+              "ref": [
+                "name"
+              ],
+              "$generatedFieldName": "traversalSource_name"
+            }
+          ]
+        },
+        "traversalSource_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "traversalSource"
+        },
+        "quantifier": {
+          "type": "cds.String",
+          "length": 5,
+          "enum": {
+            "_ANY": {},
+            "_ALL": {},
+            "_NONE": {}
+          }
+        }
+      },
+      "projection": {
+        "from": {
+          "ref": [
+            "rules.traversalnodes.TraversalNodes"
+          ]
+        }
+      }
+    },
+    "CatalogServices": {
+      "@source": "CatalogServices.cds",
+      "kind": "service"
+    },
+    "CatalogServices.getMessageProcessingLogs": {
+      "kind": "function",
+      "returns": {
+        "items": {
+          "type": "MessageProcessingLogs"
+        }
+      }
+    },
+    "MessageProcessingLogs": {
+      "kind": "type",
+      "elements": {
+        "MessageGuid": {
+          "type": "cds.String",
+          "notNull": true
+        },
+        "CorrelationId": {
+          "type": "cds.String"
+        },
+        "ApplicationMessageId": {
+          "type": "cds.String"
+        },
+        "PredecessorMessageGuid": {
+          "type": "cds.String"
+        },
+        "ApplicationMessageType": {
+          "type": "cds.String"
+        },
+        "LogStart": {
+          "type": "cds.DateTime"
+        },
+        "LogEnd": {
+          "type": "cds.DateTime"
+        },
+        "Sender": {
+          "type": "cds.String"
+        },
+        "Receiver": {
+          "type": "cds.String"
+        },
+        "IntegrationFlowName": {
+          "type": "cds.String"
+        },
+        "Status": {
+          "type": "cds.String"
+        },
+        "AlternateWebLink": {
+          "type": "cds.String"
+        },
+        "IntegrationArtifact": {
+          "type": "IntegrationArtifact",
+          "notNull": true
+        },
+        "LogLevel": {
+          "type": "cds.String"
+        },
+        "CustomStatus": {
+          "type": "cds.String"
+        },
+        "TransactionId": {
+          "type": "cds.String"
+        },
+        "PreviousComponentName": {
+          "type": "cds.String"
+        },
+        "LocalComponentName": {
+          "type": "cds.String"
+        },
+        "OriginComponentName": {
+          "type": "cds.String"
+        }
+      }
+    },
+    "IntegrationArtifact": {
+      "kind": "type",
+      "elements": {
+        "Id": {
+          "type": "cds.String"
+        },
+        "Name": {
+          "type": "cds.String"
+        },
+        "Type": {
+          "type": "cds.String"
+        }
+      }
+    },
+    "cds.outbox.Messages": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "timestamp": {
+          "type": "cds.Timestamp"
+        },
+        "target": {
+          "type": "cds.String"
+        },
+        "msg": {
+          "type": "cds.LargeString"
+        },
+        "attempts": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "partition": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "lastError": {
+          "type": "cds.LargeString"
+        },
+        "lastAttemptTimestamp": {
+          "type": "cds.Timestamp"
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 23
+        },
+        "task": {
+          "type": "cds.String",
+          "length": 255
+        },
+        "appid": {
+          "type": "cds.String",
+          "length": 255
+        }
+      }
+    },
+    "rules.conditionnodes.ConditionNodes": {
+      "kind": "entity",
+      "@assert.unique.siblingOrder": [
+        {
+          "=": "parent"
+        },
+        {
+          "=": "sequence"
+        }
+      ],
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "type": {
+          "type": "cds.String",
+          "length": 10,
+          "enum": {
+            "_GROUP": {},
+            "_CONDITION": {},
+            "_TRAVERSAL": {}
+          }
+        },
+        "combinator": {
+          "type": "cds.String",
+          "length": 5,
+          "enum": {
+            "_AND": {},
+            "_OR": {}
+          }
+        },
+        "factField": {
+          "type": "cds.Association",
+          "target": "rules.factfields.FactFields",
+          "keys": [
+            {
+              "ref": [
+                "source_name"
+              ],
+              "$generatedFieldName": "factField_source_name"
+            },
+            {
+              "ref": [
+                "field"
+              ],
+              "$generatedFieldName": "factField_field"
+            }
+          ]
+        },
+        "factField_source_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "factField"
+        },
+        "factField_field": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "factField"
+        },
+        "operator": {
+          "type": "cds.String",
+          "length": 15,
+          "enum": {
+            "_EQ": {},
+            "_NE": {},
+            "_GT": {},
+            "_GTE": {},
+            "_LT": {},
+            "_LTE": {},
+            "_CONTAINS": {},
+            "_STARTS_WITH": {},
+            "_ENDS_WITH": {},
+            "_IN": {},
+            "_NOT_IN": {},
+            "_BETWEEN": {},
+            "_NOT_BETWEEN": {},
+            "_IS_NULL": {},
+            "_IS_NOT_NULL": {}
+          }
+        },
+        "values": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "rules.conditionvalues.ConditionValues",
+          "on": [
+            {
+              "ref": [
+                "values",
+                "node"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "traversal": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "rules.traversalnodes.TraversalNodes",
+          "on": [
+            {
+              "ref": [
+                "traversal",
+                "node"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "rule": {
+          "type": "cds.Association",
+          "target": "rules.rules.Rules",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "rule_ID"
+            }
+          ]
+        },
+        "rule_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "rule"
+        },
+        "parent": {
+          "type": "cds.Association",
+          "target": "rules.conditionnodes.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "parent_ID"
+            }
+          ]
+        },
+        "parent_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "parent"
+        },
+        "children": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "rules.conditionnodes.ConditionNodes",
+          "on": [
+            {
+              "ref": [
+                "children",
+                "parent"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "rules.conditionvalues.ConditionValues": {
+      "kind": "entity",
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "node": {
+          "type": "cds.Association",
+          "target": "rules.conditionnodes.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "node_ID"
+            }
+          ]
+        },
+        "node_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "node"
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "stringValue": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "integerValue": {
+          "type": "cds.Integer64"
+        },
+        "decimalValue": {
+          "type": "cds.Decimal",
+          "precision": 30,
+          "scale": 10
+        },
+        "booleanValue": {
+          "type": "cds.Boolean"
+        },
+        "dateValue": {
+          "type": "cds.Date"
+        },
+        "timeValue": {
+          "type": "cds.Time"
+        },
+        "timestampValue": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "rules.factfields.FactFields": {
+      "kind": "entity",
+      "includes": [
+        "managed"
+      ],
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedAt}"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedAt}"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "source": {
+          "key": true,
+          "type": "cds.Association",
+          "target": "rules.factsources.FactSources",
+          "keys": [
+            {
+              "ref": [
+                "name"
+              ],
+              "$generatedFieldName": "source_name"
+            }
+          ]
+        },
+        "source_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "source",
+          "key": true
+        },
+        "field": {
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        },
+        "valueType": {
+          "type": "cds.String",
+          "length": 15,
+          "enum": {
+            "_STRING": {},
+            "_INTEGER": {},
+            "_DECIMAL": {},
+            "_BOOLEAN": {},
+            "_DATE": {},
+            "_TIME": {},
+            "_TIMESTAMP": {}
+          }
+        },
+        "label": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "description": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "nullable": {
+          "type": "cds.Boolean",
+          "default": {
+            "val": true
+          }
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        }
+      }
+    },
+    "rules.factsources.FactSources": {
+      "kind": "entity",
+      "@assert.unique.byName": [
+        {
+          "=": "name"
+        }
+      ],
+      "includes": [
+        "managed"
+      ],
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedAt}"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedAt}"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "name": {
+          "key": true,
+          "type": "cds.String",
+          "length": 100
+        },
+        "label": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "description": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "cardinality": {
+          "type": "cds.String",
+          "length": 5,
+          "enum": {
+            "_ONE": {},
+            "_MANY": {}
+          }
+        },
+        "parentSource": {
+          "type": "cds.Association",
+          "target": "rules.factsources.FactSources",
+          "keys": [
+            {
+              "ref": [
+                "name"
+              ],
+              "$generatedFieldName": "parentSource_name"
+            }
+          ]
+        },
+        "parentSource_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "parentSource"
+        },
+        "parentKeyField": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "expandPath": {
+          "type": "cds.String"
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        }
+      }
+    },
+    "rules.rulesactions.RuleActions": {
+      "kind": "entity",
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "rule": {
+          "type": "cds.Association",
+          "target": "rules.rules.Rules",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "rule_ID"
+            }
+          ]
+        },
+        "rule_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "rule"
+        },
+        "type": {
+          "type": "cds.String",
+          "length": 15,
+          "enum": {
+            "_TAG": {},
+            "_NOTIFY": {},
+            "_FILTER": {},
+            "_ENRICH": {}
+          }
+        },
+        "sequence": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 0
+          }
+        },
+        "enabled": {
+          "type": "cds.Boolean",
+          "default": {
+            "val": true
+          }
+        },
+        "tag": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "rules.rulesactions.TagActions",
+          "on": [
+            {
+              "ref": [
+                "tag",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "notify": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "rules.rulesactions.NotifyActions",
+          "on": [
+            {
+              "ref": [
+                "notify",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "filter": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "rules.rulesactions.FilterActions",
+          "on": [
+            {
+              "ref": [
+                "filter",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "enrich": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": 1
+          },
+          "target": "rules.rulesactions.EnrichActions",
+          "on": [
+            {
+              "ref": [
+                "enrich",
+                "action"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "rules.rulesactions.TagActions": {
+      "kind": "entity",
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "rules.rulesactions.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "tag": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "color": {
+          "type": "cds.String",
+          "length": 7
+        }
+      }
+    },
+    "rules.rulesactions.NotifyActions": {
+      "kind": "entity",
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "rules.rulesactions.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "channel": {
+          "type": "cds.String",
+          "length": 20
+        },
+        "target": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "subject": {
+          "type": "cds.String",
+          "length": 200
+        },
+        "template": {
+          "type": "cds.String",
+          "length": 5000
+        },
+        "minimumSeverity": {
+          "type": "cds.String",
+          "length": 10
+        }
+      }
+    },
+    "rules.rulesactions.FilterActions": {
+      "kind": "entity",
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "rules.rulesactions.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "behaviour": {
+          "type": "cds.String",
+          "length": 10
+        }
+      }
+    },
+    "rules.rulesactions.EnrichActions": {
+      "kind": "entity",
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "action": {
+          "type": "cds.Association",
+          "target": "rules.rulesactions.RuleActions",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "action_ID"
+            }
+          ]
+        },
+        "action_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "action"
+        },
+        "targetFactField": {
+          "type": "cds.Association",
+          "target": "rules.factfields.FactFields",
+          "keys": [
+            {
+              "ref": [
+                "source_name"
+              ],
+              "$generatedFieldName": "targetFactField_source_name"
+            },
+            {
+              "ref": [
+                "field"
+              ],
+              "$generatedFieldName": "targetFactField_field"
+            }
+          ]
+        },
+        "targetFactField_source_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "targetFactField"
+        },
+        "targetFactField_field": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "targetFactField"
+        },
+        "stringValue": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "integerValue": {
+          "type": "cds.Integer64"
+        },
+        "decimalValue": {
+          "type": "cds.Decimal",
+          "precision": 30,
+          "scale": 10
+        },
+        "booleanValue": {
+          "type": "cds.Boolean"
+        },
+        "dateValue": {
+          "type": "cds.Date"
+        },
+        "timeValue": {
+          "type": "cds.Time"
+        },
+        "timestampValue": {
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "rules.rules.Rules": {
+      "kind": "entity",
+      "@assert.unique.byName": [
+        {
+          "=": "name"
+        }
+      ],
+      "includes": [
+        "cuid",
+        "managed"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedAt}"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedAt}"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "name": {
+          "type": "cds.String",
+          "length": 100
+        },
+        "description": {
+          "type": "cds.String",
+          "length": 500
+        },
+        "priority": {
+          "type": "cds.Integer",
+          "default": {
+            "val": 100
+          }
+        },
+        "status": {
+          "type": "cds.String",
+          "length": 10,
+          "default": {
+            "val": "DRAFT"
+          },
+          "enum": {
+            "_DRAFT": {},
+            "_ACTIVE": {},
+            "_INACTIVE": {}
+          }
+        },
+        "rootNode": {
+          "type": "cds.Association",
+          "target": "rules.conditionnodes.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "rootNode_ID"
+            }
+          ]
+        },
+        "rootNode_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "rootNode"
+        },
+        "nodes": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "rules.conditionnodes.ConditionNodes",
+          "on": [
+            {
+              "ref": [
+                "nodes",
+                "rule"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "rules.rulesactions.RuleActions",
+          "on": [
+            {
+              "ref": [
+                "actions",
+                "rule"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$self"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "rules.traversalnodes.TraversalNodes": {
+      "kind": "entity",
+      "includes": [
+        "cuid"
+      ],
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        },
+        "node": {
+          "type": "cds.Association",
+          "target": "rules.conditionnodes.ConditionNodes",
+          "keys": [
+            {
+              "ref": [
+                "ID"
+              ],
+              "$generatedFieldName": "node_ID"
+            }
+          ]
+        },
+        "node_ID": {
+          "type": "cds.UUID",
+          "@odata.foreignKey4": "node"
+        },
+        "traversalSource": {
+          "type": "cds.Association",
+          "target": "rules.factsources.FactSources",
+          "keys": [
+            {
+              "ref": [
+                "name"
+              ],
+              "$generatedFieldName": "traversalSource_name"
+            }
+          ]
+        },
+        "traversalSource_name": {
+          "type": "cds.String",
+          "length": 100,
+          "@odata.foreignKey4": "traversalSource"
+        },
+        "quantifier": {
+          "type": "cds.String",
+          "length": 5,
+          "enum": {
+            "_ANY": {},
+            "_ALL": {},
+            "_NONE": {}
+          }
+        }
+      }
+    },
+    "Language": {
+      "kind": "type",
+      "doc": "Type for an association to Languages\n\nSee https://cap.cloud.sap/docs/cds/common#type-language",
+      "@title": "{i18n>Language}",
+      "@description": "{i18n>LanguageCode.Description}",
+      "type": "cds.Association",
+      "target": "sap.common.Languages",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ],
+      "@Common.Label": "{i18n>Language}",
+      "@Core.Description": "{i18n>LanguageCode.Description}"
+    },
+    "Currency": {
+      "kind": "type",
+      "doc": "Type for an association to Currencies\n\nSee https://cap.cloud.sap/docs/cds/common#type-currency",
+      "@title": "{i18n>Currency}",
+      "@description": "{i18n>CurrencyCode.Description}",
+      "type": "cds.Association",
+      "target": "sap.common.Currencies",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ],
+      "@Common.Label": "{i18n>Currency}",
+      "@Core.Description": "{i18n>CurrencyCode.Description}"
+    },
+    "Country": {
+      "kind": "type",
+      "doc": "Type for an association to Countries\n\nSee https://cap.cloud.sap/docs/cds/common#type-country",
+      "@title": "{i18n>Country}",
+      "@description": "{i18n>CountryCode.Description}",
+      "type": "cds.Association",
+      "target": "sap.common.Countries",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ],
+      "@Common.Label": "{i18n>Country}",
+      "@Core.Description": "{i18n>CountryCode.Description}"
+    },
+    "Timezone": {
+      "kind": "type",
+      "doc": "Type for an association to Timezones\n\nSee https://cap.cloud.sap/docs/cds/common#type-timezone",
+      "type": "cds.Association",
+      "target": "sap.common.Timezones",
+      "keys": [
+        {
+          "ref": [
+            "code"
+          ]
+        }
+      ]
+    },
+    "sap.common": {
+      "kind": "context",
+      "doc": "Entities to serve the reuse types with extensible code lists\nincluding built-in support for value lists in Fiori."
+    },
+    "sap.common.Locale": {
+      "kind": "type",
+      "doc": "Type for a language code",
+      "@title": "{i18n>LanguageCode}",
+      "type": "cds.String",
+      "length": 14,
+      "@Common.Label": "{i18n>LanguageCode}"
+    },
+    "sap.common.Languages": {
+      "kind": "entity",
+      "doc": "Code list for languages\n\nSee https://cap.cloud.sap/docs/cds/common#entity-languages",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 14,
+          "@Common.Label": "{i18n>LanguageCode}"
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Languages.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Languages.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "$localized": true
+    },
+    "sap.common.Countries": {
+      "kind": "entity",
+      "doc": "Code list for countries\n\nSee https://cap.cloud.sap/docs/cds/common#entity-countries",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@title": "{i18n>CountryCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3,
+          "@Common.Label": "{i18n>CountryCode}"
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Countries.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Countries.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "$localized": true
+    },
+    "sap.common.Currencies": {
+      "kind": "entity",
+      "doc": "Code list for currencies\n\nSee https://cap.cloud.sap/docs/cds/common#entity-currencies",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@title": "{i18n>CurrencyCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3,
+          "@Common.Label": "{i18n>CurrencyCode}"
+        },
+        "symbol": {
+          "@title": "{i18n>CurrencySymbol}",
+          "type": "cds.String",
+          "length": 5,
+          "@Common.Label": "{i18n>CurrencySymbol}"
+        },
+        "minorUnit": {
+          "@title": "{i18n>CurrencyMinorUnit}",
+          "type": "cds.Int16",
+          "@Common.Label": "{i18n>CurrencyMinorUnit}"
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Currencies.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Currencies.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "$localized": true
+    },
+    "sap.common.Timezones": {
+      "kind": "entity",
+      "doc": "Code list for time zones\n\nSee https://cap.cloud.sap/docs/cds/common#entity-timezones",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "includes": [
+        "sap.common.CodeList"
+      ],
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@title": "{i18n>TimeZoneCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 100,
+          "@Common.Label": "{i18n>TimeZoneCode}"
+        },
+        "texts": {
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "target": "sap.common.Timezones.texts",
+          "on": [
+            {
+              "ref": [
+                "texts",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            }
+          ]
+        },
+        "localized": {
+          "type": "cds.Association",
+          "target": "sap.common.Timezones.texts",
+          "on": [
+            {
+              "ref": [
+                "localized",
+                "code"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "code"
+              ]
+            },
+            "and",
+            {
+              "ref": [
+                "localized",
+                "locale"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "$user",
+                "locale"
+              ]
+            }
+          ]
+        }
+      },
+      "$localized": true
+    },
+    "sap.common.CodeList": {
+      "kind": "aspect",
+      "doc": "Aspect for a code list with name and description\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-codelist",
+      "@cds.autoexpose": true,
+      "@cds.persistence.skip": "if-unused",
+      "@UI.Identification": [
+        {
+          "Value": {
+            "=": "name"
+          }
+        }
+      ],
+      "@cds.odata.valuelist": true,
+      "elements": {
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": true,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        }
+      }
+    },
+    "sap.common.TextsAspect": {
+      "kind": "aspect",
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 14,
+          "@Common.Label": "{i18n>LanguageCode}"
+        }
+      }
+    },
+    "sap.common.FlowHistory": {
+      "kind": "aspect",
+      "@cds.persistence.skip": "if-unused",
+      "elements": {
+        "transitions_": {
+          "@odata.draft.enabled": false,
+          "type": "cds.Composition",
+          "cardinality": {
+            "max": "*"
+          },
+          "targetAspect": {
+            "elements": {
+              "timestamp": {
+                "@cds.on.insert": {
+                  "=": "$now"
+                },
+                "@UI.HiddenFilter": true,
+                "@UI.ExcludeFromNavigationContext": true,
+                "@Core.Immutable": true,
+                "@title": "{i18n>CreatedAt}",
+                "@readonly": true,
+                "key": true,
+                "type": {
+                  "ref": [
+                    "managed",
+                    "createdAt"
+                  ]
+                }
+              },
+              "user": {
+                "@cds.on.insert": {
+                  "=": "$user"
+                },
+                "@UI.HiddenFilter": true,
+                "@UI.ExcludeFromNavigationContext": true,
+                "@Core.Immutable": true,
+                "@title": "{i18n>CreatedBy}",
+                "@readonly": true,
+                "@description": "{i18n>UserID.Description}",
+                "type": {
+                  "ref": [
+                    "managed",
+                    "createdBy"
+                  ]
+                },
+                "length": 255
+              },
+              "status": {
+                "type": "cds.String"
+              },
+              "comment": {
+                "type": "cds.String"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cuid": {
+      "kind": "aspect",
+      "doc": "Aspect for entities with canonical universal IDs\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-cuid",
+      "elements": {
+        "ID": {
+          "key": true,
+          "type": "cds.UUID"
+        }
+      }
+    },
+    "managed": {
+      "kind": "aspect",
+      "doc": "Aspect to capture changes by user and name\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-managed",
+      "elements": {
+        "createdAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedAt}"
+        },
+        "createdBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@Core.Immutable": true,
+          "@title": "{i18n>CreatedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>CreatedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        },
+        "modifiedAt": {
+          "@cds.on.insert": {
+            "=": "$now"
+          },
+          "@cds.on.update": {
+            "=": "$now"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedAt}",
+          "@readonly": true,
+          "type": "cds.Timestamp",
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedAt}"
+        },
+        "modifiedBy": {
+          "@cds.on.insert": {
+            "=": "$user"
+          },
+          "@cds.on.update": {
+            "=": "$user"
+          },
+          "@UI.HiddenFilter": true,
+          "@UI.ExcludeFromNavigationContext": true,
+          "@title": "{i18n>ChangedBy}",
+          "@readonly": true,
+          "@description": "{i18n>UserID.Description}",
+          "type": "cds.String",
+          "length": 255,
+          "@Core.Computed": true,
+          "@Common.Label": "{i18n>ChangedBy}",
+          "@Core.Description": "{i18n>UserID.Description}"
+        }
+      }
+    },
+    "temporal": {
+      "kind": "aspect",
+      "doc": "Aspect for entities with temporal data\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-temporal",
+      "elements": {
+        "validFrom": {
+          "@cds.valid.from": true,
+          "type": "cds.Timestamp"
+        },
+        "validTo": {
+          "@cds.valid.to": true,
+          "type": "cds.Timestamp"
+        }
+      }
+    },
+    "User": {
+      "kind": "type",
+      "doc": "Canonical user ID",
+      "@title": "{i18n>UserID}",
+      "@description": "{i18n>UserID.Description}",
+      "type": "cds.String",
+      "length": 255,
+      "@Common.Label": "{i18n>UserID}",
+      "@Core.Description": "{i18n>UserID.Description}"
+    },
+    "rules.enum.ValueType": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 15,
+      "enum": {
+        "_STRING": {},
+        "_INTEGER": {},
+        "_DECIMAL": {},
+        "_BOOLEAN": {},
+        "_DATE": {},
+        "_TIME": {},
+        "_TIMESTAMP": {}
+      }
+    },
+    "rules.enum.EntityStatus": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 10,
+      "enum": {
+        "_DRAFT": {},
+        "_ACTIVE": {},
+        "_INACTIVE": {}
+      }
+    },
+    "rules.enum.NodeType": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 10,
+      "enum": {
+        "_GROUP": {},
+        "_CONDITION": {},
+        "_TRAVERSAL": {}
+      }
+    },
+    "rules.enum.Combinator": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 5,
+      "enum": {
+        "_AND": {},
+        "_OR": {}
+      }
+    },
+    "rules.enum.Cardinality": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 5,
+      "enum": {
+        "_ONE": {},
+        "_MANY": {}
+      }
+    },
+    "rules.enum.Quantifier": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 5,
+      "enum": {
+        "_ANY": {},
+        "_ALL": {},
+        "_NONE": {}
+      }
+    },
+    "rules.enum.Operator": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 15,
+      "enum": {
+        "_EQ": {},
+        "_NE": {},
+        "_GT": {},
+        "_GTE": {},
+        "_LT": {},
+        "_LTE": {},
+        "_CONTAINS": {},
+        "_STARTS_WITH": {},
+        "_ENDS_WITH": {},
+        "_IN": {},
+        "_NOT_IN": {},
+        "_BETWEEN": {},
+        "_NOT_BETWEEN": {},
+        "_IS_NULL": {},
+        "_IS_NOT_NULL": {}
+      }
+    },
+    "rules.enum.ActionType": {
+      "kind": "type",
+      "type": "cds.String",
+      "length": 15,
+      "enum": {
+        "_TAG": {},
+        "_NOTIFY": {},
+        "_FILTER": {},
+        "_ENRICH": {}
+      }
+    },
+    "sap.common.Languages.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 14,
+          "@Common.Label": "{i18n>LanguageCode}"
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@Common.Text": {
+            "=": "name"
+          },
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 14,
+          "@Common.Label": "{i18n>LanguageCode}"
+        }
+      }
+    },
+    "sap.common.Countries.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 14,
+          "@Common.Label": "{i18n>LanguageCode}"
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@title": "{i18n>CountryCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3,
+          "@Common.Label": "{i18n>CountryCode}"
+        }
+      }
+    },
+    "sap.common.Currencies.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 14,
+          "@Common.Label": "{i18n>LanguageCode}"
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@title": "{i18n>CurrencyCode}",
+          "@Common.Text": {
+            "=": "name"
+          },
+          "key": true,
+          "type": "cds.String",
+          "length": 3,
+          "@Common.Label": "{i18n>CurrencyCode}"
+        }
+      }
+    },
+    "sap.common.Timezones.texts": {
+      "kind": "entity",
+      "@odata.draft.enabled": false,
+      "includes": [
+        "sap.common.TextsAspect"
+      ],
+      "elements": {
+        "locale": {
+          "@title": "{i18n>LanguageCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 14,
+          "@Common.Label": "{i18n>LanguageCode}"
+        },
+        "name": {
+          "@title": "{i18n>Name}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 255,
+          "@Common.Label": "{i18n>Name}"
+        },
+        "descr": {
+          "@title": "{i18n>Description}",
+          "localized": null,
+          "type": "cds.String",
+          "length": 1000,
+          "@Common.Label": "{i18n>Description}"
+        },
+        "code": {
+          "@odata.containment.ignore": true,
+          "@title": "{i18n>TimeZoneCode}",
+          "key": true,
+          "type": "cds.String",
+          "length": 100,
+          "@Common.Label": "{i18n>TimeZoneCode}"
+        }
+      }
+    }
+  },
+  "meta": {
+    "creator": "CDS Compiler v6.8.0",
+    "compilerCsnFlavor": "inferred",
+    "flavor": "inferred"
+  },
+  "$version": "2.0"
+}

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="CatalogServices" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <FunctionImport Name="getMessageProcessingLogs" Function="CatalogServices.getMessageProcessingLogs"/>
+      </EntityContainer>
+      <ComplexType Name="MessageProcessingLogs">
+        <Property Name="MessageGuid" Type="Edm.String" Nullable="false"/>
+        <Property Name="CorrelationId" Type="Edm.String"/>
+        <Property Name="ApplicationMessageId" Type="Edm.String"/>
+        <Property Name="PredecessorMessageGuid" Type="Edm.String"/>
+        <Property Name="ApplicationMessageType" Type="Edm.String"/>
+        <Property Name="LogStart" Type="Edm.DateTimeOffset"/>
+        <Property Name="LogEnd" Type="Edm.DateTimeOffset"/>
+        <Property Name="Sender" Type="Edm.String"/>
+        <Property Name="Receiver" Type="Edm.String"/>
+        <Property Name="IntegrationFlowName" Type="Edm.String"/>
+        <Property Name="Status" Type="Edm.String"/>
+        <Property Name="AlternateWebLink" Type="Edm.String"/>
+        <Property Name="IntegrationArtifact" Type="CatalogServices.IntegrationArtifact" Nullable="false"/>
+        <Property Name="LogLevel" Type="Edm.String"/>
+        <Property Name="CustomStatus" Type="Edm.String"/>
+        <Property Name="TransactionId" Type="Edm.String"/>
+        <Property Name="PreviousComponentName" Type="Edm.String"/>
+        <Property Name="LocalComponentName" Type="Edm.String"/>
+        <Property Name="OriginComponentName" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="IntegrationArtifact">
+        <Property Name="Id" Type="Edm.String"/>
+        <Property Name="Name" Type="Edm.String"/>
+        <Property Name="Type" Type="Edm.String"/>
+      </ComplexType>
+      <Function Name="getMessageProcessingLogs" IsBound="false" IsComposable="false">
+        <ReturnType Type="Collection(CatalogServices.MessageProcessingLogs)" Nullable="true"/>
+      </Function>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

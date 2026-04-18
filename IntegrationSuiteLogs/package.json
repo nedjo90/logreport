@@ -1,0 +1,14 @@
+{
+  "name": "IntegrationSuiteLogs-cds",
+  "version": "1.0.0",
+  "scripts": {
+    "sandbox": "dotenv -e .env.sandbox -- mvn cds:watch",
+    "dev": "dotenv -e .env.dev     -- mvn cds:watch",
+    "qual": "dotenv -e .env.qual    -- mvn cds:watch",
+    "prod": "dotenv -e .env.prod    -- mvn cds:watch"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^9.7.2",
+    "dotenv-cli": "^7.4.2"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": [
+      "WebFetch(domain:ui5.sap.com)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:sapui5.hana.ondemand.com)",
+      "WebFetch(domain:help.sap.com)",
+      "WebFetch(domain:community.sap.com)",
+      "Bash(who)",
+      "Bash(w)",
+      "Read(//dev/pts/**)",
+      "Bash(ps -eo pid,tty,user,stat,start,cmd)",
+      "Bash(tmux -V)",
+      "Bash(screen --version)",
+      "Bash(apt list *)",
+      "Bash(sudo -n true)",
+      "Bash(bash *)",
+      "Skill(data-modeling)",
+      "Skill(update-config)"
+    ],
+    "ask": [
+      "Edit(/home/user/projects/IntegrationSuiteLogs/IntegrationSuiteLogs/**)",
+      "Write(/home/user/projects/IntegrationSuiteLogs/IntegrationSuiteLogs/**)",
+      "NotebookEdit(/home/user/projects/IntegrationSuiteLogs/IntegrationSuiteLogs/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/user/projects/IntegrationSuiteLogs/.claude/hooks/protect-cap-bash.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

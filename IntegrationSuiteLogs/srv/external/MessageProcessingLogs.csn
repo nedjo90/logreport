@@ -1,0 +1,728 @@
+{
+ "meta": {
+  "creator": "cds-dk 9.8.2"
+ },
+ "$version": "2.0",
+ "definitions": {
+  "MessageProcessingLogs": {
+   "kind": "service",
+   "@cds.external": true,
+   "@m.IsDefaultEntityContainer": "true"
+  },
+  "MessageProcessingLogs.MessageStoreEntries": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "Id": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "MessageGuid": {
+     "type": "cds.String"
+    },
+    "MessageStoreId": {
+     "type": "cds.String"
+    },
+    "TimeStamp": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "HasAttachments": {
+     "type": "cds.Boolean"
+    },
+    "blob": {
+     "type": "cds.LargeBinary",
+     "@Core.MediaType": "application/octet-stream"
+    },
+    "Attachments": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageStoreEntryAttachments",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    },
+    "Properties": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageStoreEntryProperties",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.TraceMessages": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "TraceId": {
+     "key": true,
+     "type": "cds.Integer64",
+     "notNull": true
+    },
+    "MplId": {
+     "type": "cds.String",
+     "notNull": true
+    },
+    "ModelStepId": {
+     "type": "cds.String"
+    },
+    "PayloadSize": {
+     "type": "cds.Integer64"
+    },
+    "MimeType": {
+     "type": "cds.String"
+    },
+    "blob": {
+     "type": "cds.LargeBinary",
+     "@Core.MediaType": "application/octet-stream"
+    },
+    "Properties": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.TraceMessageProperties",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    },
+    "ExchangeProperties": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.TraceMessageExchangeProperties",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogRuns": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "Id": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "RunStart": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "RunStop": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "LogLevel": {
+     "type": "cds.String"
+    },
+    "OverallState": {
+     "type": "cds.String"
+    },
+    "ProcessId": {
+     "type": "cds.String"
+    },
+    "RunSteps": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogRunSteps",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogRunSteps": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "RunId": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "ChildCount": {
+     "key": true,
+     "type": "cds.Integer",
+     "notNull": true
+    },
+    "StepStart": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "StepStop": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "StepId": {
+     "type": "cds.String"
+    },
+    "ModelStepId": {
+     "type": "cds.String"
+    },
+    "BranchId": {
+     "type": "cds.String"
+    },
+    "Status": {
+     "type": "cds.String"
+    },
+    "Error": {
+     "type": "cds.String"
+    },
+    "Activity": {
+     "type": "cds.String"
+    },
+    "RunStepProperties": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogRunStepProperties",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    },
+    "TraceMessages": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.TraceMessages",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageStoreEntryAttachmentProperties": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "AttachmentId": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Name": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Value": {
+     "type": "cds.String"
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageStoreEntryAttachments": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "Id": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Name": {
+     "type": "cds.String"
+    },
+    "ContentType": {
+     "type": "cds.String"
+    },
+    "blob": {
+     "type": "cds.LargeBinary",
+     "@Core.MediaType": "application/octet-stream"
+    },
+    "Properties": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageStoreEntryAttachmentProperties",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageStoreEntryProperties": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "MessageId": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Name": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Value": {
+     "type": "cds.String"
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogs": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "MessageGuid": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "CorrelationId": {
+     "type": "cds.String"
+    },
+    "ApplicationMessageId": {
+     "type": "cds.String"
+    },
+    "PredecessorMessageGuid": {
+     "type": "cds.String"
+    },
+    "ApplicationMessageType": {
+     "type": "cds.String"
+    },
+    "LogStart": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "LogEnd": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "Sender": {
+     "type": "cds.String"
+    },
+    "Receiver": {
+     "type": "cds.String"
+    },
+    "IntegrationFlowName": {
+     "type": "cds.String"
+    },
+    "Status": {
+     "type": "cds.String"
+    },
+    "AlternateWebLink": {
+     "type": "cds.String"
+    },
+    "IntegrationArtifact": {
+     "type": "MessageProcessingLogs.IntegrationArtifact",
+     "notNull": true
+    },
+    "LogLevel": {
+     "type": "cds.String"
+    },
+    "CustomStatus": {
+     "type": "cds.String"
+    },
+    "TransactionId": {
+     "type": "cds.String"
+    },
+    "PreviousComponentName": {
+     "type": "cds.String"
+    },
+    "LocalComponentName": {
+     "type": "cds.String"
+    },
+    "OriginComponentName": {
+     "type": "cds.String"
+    },
+    "CustomHeaderProperties": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogCustomHeaderProperties",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    },
+    "MessageStoreEntries": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageStoreEntries",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    },
+    "ErrorInformation": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogErrorInformations",
+     "keys": []
+    },
+    "AdapterAttributes": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogAdapterAttributes",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    },
+    "Attachments": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogAttachments",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    },
+    "Runs": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogRuns",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogAttachments": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "Id": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "MessageGuid": {
+     "type": "cds.String"
+    },
+    "TimeStamp": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTime"
+    },
+    "Name": {
+     "type": "cds.String"
+    },
+    "ContentType": {
+     "type": "cds.String"
+    },
+    "PayloadSize": {
+     "type": "cds.Integer64"
+    },
+    "blob": {
+     "type": "cds.LargeBinary",
+     "@Core.MediaType": "application/octet-stream"
+    }
+   }
+  },
+  "MessageProcessingLogs.TraceMessageProperties": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "TraceId": {
+     "key": true,
+     "type": "cds.Integer64",
+     "notNull": true
+    },
+    "Name": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Value": {
+     "type": "cds.String"
+    }
+   }
+  },
+  "MessageProcessingLogs.TraceMessageExchangeProperties": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "TraceId": {
+     "key": true,
+     "type": "cds.Integer64",
+     "notNull": true
+    },
+    "Name": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Value": {
+     "type": "cds.String"
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogCustomHeaderProperties": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "Id": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Name": {
+     "type": "cds.String"
+    },
+    "Value": {
+     "type": "cds.String"
+    },
+    "Log": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogs",
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogRunStepProperties": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "RunId": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "ChildCount": {
+     "key": true,
+     "type": "cds.Integer",
+     "notNull": true
+    },
+    "Name": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Value": {
+     "type": "cds.String"
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogErrorInformations": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "MessageGuid": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Type": {
+     "type": "cds.String"
+    },
+    "LastErrorModelStepId": {
+     "type": "cds.String"
+    },
+    "blob": {
+     "type": "cds.LargeBinary",
+     "@Core.MediaType": "application/octet-stream"
+    }
+   }
+  },
+  "MessageProcessingLogs.MessageProcessingLogAdapterAttributes": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "Id": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "AdapterId": {
+     "type": "cds.String"
+    },
+    "AdapterMessageId": {
+     "type": "cds.String"
+    },
+    "Name": {
+     "type": "cds.String"
+    },
+    "Value": {
+     "type": "cds.String"
+    },
+    "MessageProcessingLog": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.MessageProcessingLogs",
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.IdMapFromIds": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "FromId": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "ToIds": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.IdMapToIds",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.IdMapFromId2s": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "FromId": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "ToId2": {
+     "type": "cds.String"
+    },
+    "Mapper": {
+     "type": "cds.String"
+    },
+    "ExpirationTime": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTimeOffset"
+    },
+    "ToId": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.IdMapToIds",
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.IdMapToIds": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "ToId": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "FromId_": {
+     "type": "cds.String"
+    },
+    "Mapper": {
+     "type": "cds.String"
+    },
+    "ExpirationTime": {
+     "type": "cds.DateTime",
+     "@odata.Type": "Edm.DateTimeOffset"
+    },
+    "FromId": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.IdMapFromIds",
+     "keys": []
+    },
+    "FromId2s": {
+     "type": "cds.Association",
+     "target": "MessageProcessingLogs.IdMapFromId2s",
+     "cardinality": {
+      "max": "*"
+     },
+     "keys": []
+    }
+   }
+  },
+  "MessageProcessingLogs.IdempotentRepositoryEntries": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "HexSource": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "HexEntry": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Source": {
+     "type": "cds.String"
+    },
+    "Entry": {
+     "type": "cds.String"
+    },
+    "Component": {
+     "type": "cds.String"
+    },
+    "CreationTime": {
+     "type": "cds.Integer64"
+    },
+    "ExpirationTime": {
+     "type": "cds.Integer64"
+    }
+   }
+  },
+  "MessageProcessingLogs.GenericIdempotentRepositoryEntries": {
+   "kind": "entity",
+   "@cds.external": true,
+   "@cds.persistence.skip": true,
+   "elements": {
+    "HexVendor": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "HexSource": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "HexEntry": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "HexComponent": {
+     "key": true,
+     "type": "cds.String",
+     "notNull": true
+    },
+    "Source": {
+     "type": "cds.String"
+    },
+    "Entry": {
+     "type": "cds.String"
+    },
+    "Component": {
+     "type": "cds.String"
+    },
+    "Vendor": {
+     "type": "cds.String"
+    },
+    "CreationTime": {
+     "type": "cds.Integer64"
+    },
+    "ExpirationTime": {
+     "type": "cds.Integer64"
+    }
+   }
+  },
+  "MessageProcessingLogs.IntegrationArtifact": {
+   "kind": "type",
+   "@cds.external": true,
+   "elements": {
+    "Id": {
+     "type": "cds.String"
+    },
+    "Name": {
+     "type": "cds.String"
+    },
+    "Type": {
+     "type": "cds.String"
+    }
+   }
+  }
+ }
+}
